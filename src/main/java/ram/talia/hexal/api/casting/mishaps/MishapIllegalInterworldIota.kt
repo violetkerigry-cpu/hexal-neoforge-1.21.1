@@ -7,7 +7,7 @@ class MishapIllegalInterworldIota(val iota: Iota) : Mishap() {
 
     override fun errorMessage(env: CastingEnvironment, errorCtx: Context): Component = error("illegal_interworld_iota", iota.display())
 
-    override fun execute(env: CastingEnvironment, errorCtx: Context, stack: MutableList<Iota>) {
+    override fun execute(env: CastingEnvironment, errorCtx: Context, stack: TreeList<Iota>): TreeList<Iota> {
         env.caster?.let { it.health /= 2 } // Bad but better than freaking TODO()
     }
 

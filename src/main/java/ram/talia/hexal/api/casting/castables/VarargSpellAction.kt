@@ -35,8 +35,8 @@ interface VarargSpellAction : Action {
         env: CastingEnvironment
     ): SpellAction.Result
 
-    fun executeWithUserdata(
-        args: List<Iota>, argc: Int, env: CastingEnvironment, userData: CompoundTag
+    fun executeWithImage(
+        args: List<Iota>, argc: Int, env: CastingEnvironment, image: CastingImage
     ): SpellAction.Result {
         return this.execute(args, argc, env)
     }
@@ -47,13 +47,12 @@ interface VarargSpellAction : Action {
 
         if (argc > stack.size)
             throw MishapNotEnoughArgs(argc, stack.size)
-        val args = stack.takeLast(argc);
+        val args = stack.takeRight(argc);
         // bleh
-        val stackWithoutArgs = stack.dropLast(argc);
+        val stackWithoutArgs = stack.dropRight(argc);
 
         // execute!
-        val userDataMut = image.userData.copy()
-        val result = this.executeWithUserdata(args, argc, env, userDataMut)
+        val result = this.executeWithImage(args, argc, env, image.copy(stack = stack))
 
         val sideEffects = mutableListOf<OperatorSideEffect>()
 
@@ -75,9 +74,9 @@ interface VarargSpellAction : Action {
         for (spray in result.particles)
             sideEffects.add(OperatorSideEffect.Particles(spray))
 
-        val image2 = image.copy(stack = stackWithoutArgs, opsConsumed = image.opsConsumed + result.opCount, userData = userDataMut)
+        val image2 = image.copy(stack = stackWithoutArgs, opsConsumed = image.opsConsumed + result.opCount)
 
         val sound = if (this.hasCastingSound(env)) HexEvalSounds.SPELL else HexEvalSounds.MUTE
-        return OperationResult(image2, sideEffects, continuation, sound)
+        return OperationResult(image2, sideEffects, continuation, sound.get())
     }
 }

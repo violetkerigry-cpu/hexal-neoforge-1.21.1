@@ -7,21 +7,21 @@ import at.petrak.hexcasting.api.casting.iota.Iota
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.server.level.ServerPlayer
 import ram.talia.hexal.api.asActionResult
-import ram.talia.hexal.api.casting.castables.UserDataConstMediaAction
+import ram.talia.hexal.api.casting.castables.CastingImageConstMediaAction
+import at.petrak.hexcasting.api.casting.eval.vm.CastingImage
+import ram.talia.hexal.common.lib.hex.HexalImageComponents
 import ram.talia.hexal.api.casting.iota.MoteIota
 import ram.talia.hexal.api.casting.mishaps.MishapNoBoundStorage
 import ram.talia.hexal.api.getMoteOrItemType
 import ram.talia.hexal.api.mediafieditems.MediafiedItemManager
 
-object OpGetContainedMotes : UserDataConstMediaAction {
+object OpGetContainedMotes : CastingImageConstMediaAction {
     override val argc = 1
 
-    override fun execute(args: List<Iota>, userData: CompoundTag, env: CastingEnvironment): List<Iota> {
+    override fun execute(args: List<Iota>, image: CastingImage, env: CastingEnvironment): List<Iota> {
         val item = args.getMoteOrItemType(0, argc) ?: return null.asActionResult
 
-        val storage = if (userData.contains(MoteIota.TAG_TEMP_STORAGE))
-                userData.getUUID(MoteIota.TAG_TEMP_STORAGE)
-            else
+        val storage = image.getComponent(HexalImageComponents.TEMP_STORAGE) ?:
                 (env.castingEntity as? ServerPlayer)?.let { MediafiedItemManager.getBoundStorage(it) }
             ?: throw MishapNoBoundStorage()
         if (!MediafiedItemManager.isStorageLoaded(storage))

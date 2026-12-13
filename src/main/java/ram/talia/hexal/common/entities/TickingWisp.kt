@@ -18,6 +18,7 @@ import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.Level
 import net.minecraft.world.phys.Vec3
+import at.petrak.hexcasting.api.utils.TreeList
 import ram.talia.hexal.Hexal
 import ram.talia.hexal.api.casting.wisp.WispCastingManager
 import ram.talia.hexal.api.config.HexalConfig
@@ -101,7 +102,7 @@ class TickingWisp : BaseCastingWisp {
 
     override fun tick() {
         if (firstTick && !(level().isClientSide)) {
-            serStack = validateIotaList(serStack, level() as ServerLevel);
+            serStack = validateIotaList(TreeList.from(serStack), level() as ServerLevel);
             stackNumTrueNames = 0
             for (entity in serStack.getReferencedEntities(level() as ServerLevel)) {
                 if ((entity is Player) && (entity != caster)) {
@@ -132,7 +133,7 @@ class TickingWisp : BaseCastingWisp {
         // clear entities that have been removed from the world at least once per second
         // to prevent any memory leak type errors
         if (level().gameTime % 20 == 0L) {
-            serStack = validateIotaList(serStack, level() as ServerLevel);
+            serStack = validateIotaList(TreeList.from(serStack), level() as ServerLevel);
         }
 
         scheduleCast(CASTING_SCHEDULE_PRIORITY, serHex, serStack, serRavenmind)

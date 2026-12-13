@@ -122,7 +122,7 @@ abstract class BaseCastingWisp(entityType: EntityType<out BaseCastingWisp>, worl
         // clear entities that have been removed from the world at least once per second
         // to prevent any memory leak type errors
         if (!level().isClientSide) {
-            val validatedHex: List<Iota> = validateIotaList(serHex.list.toList(), level() as ServerLevel)
+            val validatedHex = validateIotaList(serHex.list, level() as ServerLevel)
             serHex = ListIota(validatedHex)
             serRavenmind = validateIota(serRavenmind, level() as ServerLevel);
         }
